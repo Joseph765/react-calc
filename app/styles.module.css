@@ -15,23 +15,30 @@
 }
 
 .calcDisplay {
+    position: relative;
     display: grid;
     grid-template-rows: 2rem 2rem;
-    align-items: center;
     gap: 0;
     width: 100%;
     padding-block: 0.5rem;
+    overflow: hidden;
 }
 
 .calcPreviousCalc {
+    position: absolute;
+    right: 0;
+    top: 0.5rem;
+
     font-size: 1.5rem;
     line-height: 1;
     color: var(--gray-1);
-    text-align: end;
 }
 
 .calcPreview {
-    text-align: end;
+    position: absolute;
+    right: 0;
+    bottom: 0.5rem;
+
     font-size: 2.25rem;
     line-height: 1;
 }
