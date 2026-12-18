@@ -14,8 +14,16 @@ export default function Home() {
     }
   }
 
+  function onMinusClick() {
+    if (display === "0") {
+      setDisplay("-");
+    } else {
+      setDisplay(display + "-");
+    }
+  }
+
   function onOperatorClick(val: string) {
-    if (["+", "-", "*", "/", "x", "÷"].includes(display[display.length - 1])) {
+    if (["+", "*", "/", "x", "÷"].includes(display[display.length - 1])) {
       if (val === display[display.length - 1]) {
         return;
       } else {
@@ -74,7 +82,7 @@ export default function Home() {
         <button className={styles.calcButton} onClick={() => onNumPadClick("4")}>4</button>
         <button className={styles.calcButton} onClick={() => onNumPadClick("5")}>5</button>
         <button className={styles.calcButton} onClick={() => onNumPadClick("6")}>6</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onOperatorClick("-")}>
+        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onMinusClick()}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-minus preview-icon"><path d="M5 12h14"/></svg>
         </button>
         <button className={styles.calcButton} onClick={() => onNumPadClick("1")}>1</button>
