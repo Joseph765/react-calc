@@ -54,6 +54,11 @@ export default function Home() {
     // math str can't end in a (+, -, *, /)
     if (["+", "-", "*", "/", "x", "÷"].includes(display[display.length - 1])) {
       return;
+    } else if (display[display.length - 1] === ".") {
+      const mathStr = display.replaceAll("x", "*").replaceAll("÷", "/") + "0";
+      const val = new Function(`return ${mathStr}`)();
+      setDisplay(val.toString());
+      setPreviousCalc(display + "0");
     } else {
       const mathStr = display.replaceAll("x", "*").replaceAll("÷", "/");
       const val = new Function(`return ${mathStr}`)();
@@ -67,6 +72,19 @@ export default function Home() {
       setDisplay("0");
     } else {
       setDisplay(display.slice(0, display.length - 1));
+    }
+  }
+
+  function onDecimalClick() {
+    if (previousCalc.length > 0) {
+      setPreviousCalc("");
+    }
+    if (display === "0") {
+      setDisplay("0.");
+    } else if (display[display.length - 1] === ".") {
+      return;
+    } else {
+      setDisplay(display + ".");
     }
   }
 
@@ -111,7 +129,7 @@ export default function Home() {
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-diff preview-icon"><path d="M12 3v14"/><path d="M5 10h14"/><path d="M5 21h14"/></svg>
         </button>
         <button className={styles.calcButton} onClick={() => onNumPadClick("0")}>0</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick(".")}>.</button>
+        <button className={styles.calcButton} onClick={() => onDecimalClick()}>.</button>
         <button className={`${styles.calcButton} ${styles.accent}`} onClick={calc}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-equal preview-icon"><line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/></svg>
         </button>
