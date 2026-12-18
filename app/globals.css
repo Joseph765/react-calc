@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+* {
+  box-sizing: border-box;
+}
+
 :root {
 
   --calc-bg: #1C1C1C;		/* Main keypad background */

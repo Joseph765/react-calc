@@ -15,10 +15,25 @@
 }
 
 .calcDisplay {
+    display: grid;
+    grid-template-rows: 2rem 2rem;
+    align-items: center;
+    gap: 0;
     width: 100%;
+    padding-block: 0.5rem;
+}
+
+.calcPreviousCalc {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--gray-1);
     text-align: end;
-    font-size: 3.5rem;
-    height: 5rem;
+}
+
+.calcPreview {
+    text-align: end;
+    font-size: 2.25rem;
+    line-height: 1;
 }
 
 .calcGrid {
