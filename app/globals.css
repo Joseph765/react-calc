@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+
+  --calc-bg: #1C1C1C;		/* Main keypad background */
+  --calc-key-num: #505050;	/* Number keys */
+  --calc-key-fn: #D4D4D2;		/* Top function keys (AC, +/-, %) */
+  --gray-1: #8E8E93;	/* Secondary icons, inactive states */
+  --gray-2: #636366;	/* Subtle borders, secondary controls */
+  --gray-3: #48484A;	/* Dividers, disabled fills */
+  --gray-4: #3A3A3C;	/* Hairline separators, pressed states */
+  --gray-5: #2C2C2E;	/* Card surfaces, subtle containers */
+  --gray-6: #1C1C1E;	/* Grouped table/view backgrounds */
+
+  /* System Accent */
+  --accent-orange: #FF9F0A;	/* Dark mode adjusted orange */
+
+
+  --color-background: var(--gray-1);
+  --color-text: var(--gray-12);
+  --color-border: var(--gray-6);
+}
+
+body {
+  background: black;
+  color: white;
+  font-family: Arial, Helvetica, sans-serif;
+}
