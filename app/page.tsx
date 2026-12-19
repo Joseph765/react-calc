@@ -4,67 +4,37 @@ import styles from "./styles.module.css";
 import { useState } from "react";
 
 export default function Home() {
+  const [mathStr, setMathStr] = useState("0");
   const [display, setDisplay] = useState("0");
   const [previousCalc, setPreviousCalc] = useState("");
 
-  function onNumPadClick(val: string) {
-    if (previousCalc.length > 0) {
-      setPreviousCalc("");
-    }
-    if (display === "0") {
-      setDisplay(val);
-    } else {
-      setDisplay(display + val);
-    }
-  }
-
-  function onMinusClick() {
-    if (previousCalc.length > 0) {
-      setPreviousCalc("");
-    }
-    if (display === "0") {
-      setDisplay("-");
-    } else {
-      setDisplay(display + "-");
-    }
-  }
-
-  function onOperatorClick(val: string) {
-    if (previousCalc.length > 0) {
-      setPreviousCalc("");
-    }
-
-    if (["+", "*", "/", "x", "÷"].includes(display[display.length - 1])) {
-      if (val === display[display.length - 1]) {
-        return;
-      } else {
-        setDisplay(display.slice(0, display.length - 1) + val.replaceAll("*", "x").replaceAll("/", "÷"));
-      }
-    } else {
-      setDisplay(display + val.replaceAll("*", "x").replaceAll("/", "÷"));
-    }
-  }
-
   function onClear() {
     setDisplay("0");
+    setMathStr("0")
     setPreviousCalc("");
   }
 
   function calc() {
+    let newMathStr = mathStr;
     // math str can't end in a (+, -, *, /)
-    if (["+", "-", "*", "/", "x", "÷"].includes(display[display.length - 1])) {
+    if (["+", "-", "*", "/"].includes(mathStr[mathStr.length - 1])) {
       return;
     } else if (display[display.length - 1] === ".") {
-      const mathStr = display.replaceAll("x", "*").replaceAll("÷", "/") + "0";
-      const val = new Function(`return ${mathStr}`)();
-      setDisplay(val.toString());
+      // if last char is a . then add 0 to the end
+      newMathStr = mathStr + "0";
+    }
+    const calculated = new Function(`return ${newMathStr};`)();
+    // Round to 3 decimals
+    const rounded = (Math.round(calculated * 1000) / 1000).toString();
+    const newDisplayStr = formatDisplayString(rounded);
+
+    if (display[display.length - 1] === ".") {
       setPreviousCalc(display + "0");
     } else {
-      const mathStr = display.replaceAll("x", "*").replaceAll("÷", "/");
-      const val = new Function(`return ${mathStr}`)();
-      setDisplay(val.toString());
       setPreviousCalc(display);
     }
+    setDisplay(newDisplayStr);
+    setMathStr(rounded);
   }
 
   function onBackspace() {
@@ -75,17 +45,91 @@ export default function Home() {
     }
   }
 
-  function onDecimalClick() {
+  function onInvertLastNum() {
+    // Get the last num from display
+    // return if last char isn't a number or decimal then return
+  }
+
+  function formatMathStr(key: string) {
+    let newMathStr = mathStr;
+    const prevKey = mathStr[mathStr.length - 1];
+    const prevKeyIsOperator = ["+", "-", "*", "/"].includes(prevKey);
+    const newKeyIsOperator = ["+", "-", "*", "/"].includes(key);
+    const prevTwoKeysAreOperators = mathStr[mathStr.length - 1] === "-" && ["*", "/"].includes(mathStr[mathStr.length - 2])
+
+    if (mathStr === "0") {
+      // if the decimal is the first key pressed, then input becomes "0." instead of "."
+      if (key === ".") {
+        newMathStr = "0."
+      } else {
+        newMathStr = key;
+      }
+    } else if (prevTwoKeysAreOperators && newKeyIsOperator) {
+      // else if last two keys are "*-" or "/-" AND new key is operator, replace last 2 chars with new key
+      newMathStr = mathStr.slice(0, mathStr.length - 2) + key;
+    } else if (key === "-" && prevKey === "*") {
+      // else if key is - AND prev char is an * add new key to mathStr
+      newMathStr = mathStr + key;
+    } else if (key === "-" && prevKey === "/") {
+      // else if key is - AND prev char is an / add new key to mathStr
+      newMathStr = mathStr + key;
+    } else if (prevKeyIsOperator && newKeyIsOperator) {
+      // else if prev char is an operator AND new key is operator replace last char with new key
+      console.log("replacing", prevKey, " with " + key);
+      newMathStr = mathStr.slice(0, mathStr.length - 1) + key;
+    } else {
+      newMathStr = mathStr + key;
+    }
+
+    return newMathStr;
+  }
+
+  function formatDisplayString(str: string) {
+    const ogStrArr = str.split("");
+    let newStr = "";
+    let arr: string[] = [];
+
+    ogStrArr.forEach((char, index) => {
+      if (char === "-") {
+        if (newStr) {
+          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
+          newStr = "";
+        }
+        arr.push(char);
+      } else if (["+", "*", "/", "."].includes(char)) {
+        if (newStr) {
+          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
+          newStr = "";
+        }
+        arr.push(char);
+      } else {
+        newStr += char;
+        if (index === ogStrArr.length - 1) {
+          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
+        }
+      }
+    });
+
+    const newDisplay = arr.join("").replaceAll("*", "x").replaceAll("/", "÷");
+    return newDisplay;
+  }
+
+  function onKeyPress(key: string) {
     if (previousCalc.length > 0) {
       setPreviousCalc("");
     }
-    if (display === "0") {
-      setDisplay("0.");
-    } else if (display[display.length - 1] === ".") {
+
+    // if new char is "." and prev char is ".", return
+    if (key === "." && mathStr[mathStr.length - 1] === ".") {
       return;
-    } else {
-      setDisplay(display + ".");
     }
+
+    const newMathStr = formatMathStr(key);
+    console.log("prev", mathStr);
+    setMathStr(newMathStr);
+
+    const newDisplayStr = formatDisplayString(newMathStr);
+    setDisplay(newDisplayStr);
   }
 
   return (
@@ -104,32 +148,32 @@ export default function Home() {
         <button className={`${styles.calcButton} ${styles.raised}`} disabled aria-disabled>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-percent preview-icon"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
         </button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onOperatorClick("/")}>
+        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("/")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-divide preview-icon"><circle cx="12" cy="6" r="1"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="1"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("7")}>7</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("8")}>8</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("9")}>9</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onOperatorClick("*")}>
+        <button className={styles.calcButton} onClick={() => onKeyPress("7")}>7</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("8")}>8</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("9")}>9</button>
+        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("*")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("4")}>4</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("5")}>5</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("6")}>6</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onMinusClick()}>
+        <button className={styles.calcButton} onClick={() => onKeyPress("4")}>4</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("5")}>5</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("6")}>6</button>
+        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("-")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-minus preview-icon"><path d="M5 12h14"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("1")}>1</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("2")}>2</button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("3")}>3</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onOperatorClick("+")}>
+        <button className={styles.calcButton} onClick={() => onKeyPress("1")}>1</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("2")}>2</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("3")}>3</button>
+        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("+")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-plus preview-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         </button>
-        <button className={styles.calcButton} disabled aria-disabled>
+        <button className={styles.calcButton} onClick={onInvertLastNum}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-diff preview-icon"><path d="M12 3v14"/><path d="M5 10h14"/><path d="M5 21h14"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onNumPadClick("0")}>0</button>
-        <button className={styles.calcButton} onClick={() => onDecimalClick()}>.</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress("0")}>0</button>
+        <button className={styles.calcButton} onClick={() => onKeyPress(".")}>.</button>
         <button className={`${styles.calcButton} ${styles.accent}`} onClick={calc}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-equal preview-icon"><line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/></svg>
         </button>
