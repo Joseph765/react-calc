@@ -75,7 +75,6 @@ export default function Home() {
       newMathStr = mathStr + key;
     } else if (prevKeyIsOperator && newKeyIsOperator) {
       // else if prev char is an operator AND new key is operator replace last char with new key
-      console.log("replacing", prevKey, " with " + key);
       newMathStr = mathStr.slice(0, mathStr.length - 1) + key;
     } else {
       newMathStr = mathStr + key;
@@ -125,7 +124,6 @@ export default function Home() {
     }
 
     const newMathStr = formatMathStr(key);
-    console.log("prev", mathStr);
     setMathStr(newMathStr);
 
     const newDisplayStr = formatDisplayString(newMathStr);
