@@ -1,12 +1,33 @@
 'use client'
 
 import styles from "./styles.module.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [mathStr, setMathStr] = useState("0");
   const [display, setDisplay] = useState("0");
   const [previousCalc, setPreviousCalc] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const acceptedKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "+", "-", "/", "*"];
+      if (acceptedKeys.includes(e.key)) {
+        onKeyPress(e.key);
+      } else if (e.key === "Enter") {
+        calc();
+      } else if (e.key === "Backspace") {
+        onBackspace();
+      } else if (e.key.toUpperCase() === "C") {
+        onClear();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onKeyPress, calc, onBackspace, onClear]);
 
   function onClear() {
     setDisplay("0");
@@ -40,8 +61,10 @@ export default function Home() {
   function onBackspace() {
     if (display.length === 1) {
       setDisplay("0");
+      setMathStr("0");
     } else {
       setDisplay(display.slice(0, display.length - 1));
+      setMathStr(mathStr.slice(0, mathStr.length - 1));
     }
   }
 
@@ -124,8 +147,7 @@ export default function Home() {
     }
 
     const newMathStr = formatMathStr(key);
-    setMathStr(newMathStr);
-
+    setMathStr(newMathStr);;
     const newDisplayStr = formatDisplayString(newMathStr);
     setDisplay(newDisplayStr);
   }
