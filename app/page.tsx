@@ -155,7 +155,6 @@ export default function Home() {
 
       return num.toLowerCase(); 
     }).join("");
-    console.log(formatted);
 
     return formatted.replaceAll("*", "x").replaceAll("/", "÷");
   }
