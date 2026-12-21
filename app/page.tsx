@@ -10,7 +10,19 @@ export default function Home() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const acceptedKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "+", "-", "/", "*"];
+      const acceptedKeys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "+", "-", "/", "*", "x"];
+
+      // Focus style
+      let id = e.key === "*" ? "x" : e.key.toLowerCase()
+      const elem = document.getElementById(id);
+
+      if (elem) {
+        elem.classList.add("focus");
+        setTimeout(() => {
+          elem.classList.remove("focus");
+        }, 100);
+      }
+
       if (acceptedKeys.includes(e.key)) {
         onKeyPress(e.key);
       } else if (e.key === "Enter") {
@@ -108,11 +120,9 @@ export default function Home() {
       // else if prev char is an operator AND new key is operator replace last char with new key
       newMathStr = mathStr.slice(0, mathStr.length - 1) + key;
     } else {
-      console.log("no no here");
       newMathStr = mathStr + key;
     }
 
-    console.log(newMathStr);
     return newMathStr;
   }
 
@@ -129,6 +139,10 @@ export default function Home() {
   }
 
   function onKeyPress(key: string) {
+    if (key.toLowerCase() === "x") {
+      key = "*";
+    }
+
     if (previousCalc.length > 0) {
       setPreviousCalc("");
     }
@@ -152,42 +166,42 @@ export default function Home() {
         <p className={styles.calcPreview}>{display}</p>
       </div>
       <div className={styles.calcGrid}>
-        <button className={`${styles.calcButton} ${styles.raised}`} onClick={onBackspace}>
+        <button id="backspace" className={`${styles.calcButton} ${styles.raised}`} onClick={onBackspace}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-delete preview-icon"><path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/></svg>
         </button>
-        <button className={`${styles.calcButton} ${styles.raised}`} onClick={onClear}>
+        <button id="c" className={`${styles.calcButton} ${styles.raised}`} onClick={onClear}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-letter-c preview-icon"><path d="M19 6.708a8 8 0 1 0 0 10.584"/></svg>
         </button>
         <button className={`${styles.calcButton} ${styles.raised}`} disabled aria-disabled>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-percent preview-icon"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
         </button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("/")}>
+        <button id="/" className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("/")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-divide preview-icon"><circle cx="12" cy="6" r="1"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="1"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("7")}>7</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("8")}>8</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("9")}>9</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("*")}>
+        <button id="7" className={styles.calcButton} onClick={() => onKeyPress("7")}>7</button>
+        <button id="8" className={styles.calcButton} onClick={() => onKeyPress("8")}>8</button>
+        <button id="9" className={styles.calcButton} onClick={() => onKeyPress("9")}>9</button>
+        <button id="x" className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("*")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("4")}>4</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("5")}>5</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("6")}>6</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("-")}>
+        <button id="4" className={styles.calcButton} onClick={() => onKeyPress("4")}>4</button>
+        <button id="5" className={styles.calcButton} onClick={() => onKeyPress("5")}>5</button>
+        <button id="6" className={styles.calcButton} onClick={() => onKeyPress("6")}>6</button>
+        <button id="-" className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("-")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-minus preview-icon"><path d="M5 12h14"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("1")}>1</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("2")}>2</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("3")}>3</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("+")}>
+        <button id="1" className={styles.calcButton} onClick={() => onKeyPress("1")}>1</button>
+        <button id="2" className={styles.calcButton} onClick={() => onKeyPress("2")}>2</button>
+        <button id="3" className={styles.calcButton} onClick={() => onKeyPress("3")}>3</button>
+        <button id="+" className={`${styles.calcButton} ${styles.accent}`} onClick={() => onKeyPress("+")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-plus preview-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         </button>
         <button className={styles.calcButton} onClick={onInvertLastNum}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-diff preview-icon"><path d="M12 3v14"/><path d="M5 10h14"/><path d="M5 21h14"/></svg>
         </button>
-        <button className={styles.calcButton} onClick={() => onKeyPress("0")}>0</button>
-        <button className={styles.calcButton} onClick={() => onKeyPress(".")}>.</button>
-        <button className={`${styles.calcButton} ${styles.accent}`} onClick={calc}>
+        <button id="0" className={styles.calcButton} onClick={() => onKeyPress("0")}>0</button>
+        <button id="." className={styles.calcButton} onClick={() => onKeyPress(".")}>.</button>
+        <button id="enter" className={`${styles.calcButton} ${styles.accent}`} onClick={calc}>
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-equal preview-icon"><line x1="5" x2="19" y1="9" y2="9"/><line x1="5" x2="19" y1="15" y2="15"/></svg>
         </button>
       </div>

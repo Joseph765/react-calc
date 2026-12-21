@@ -70,6 +70,11 @@
         0 4px 12px rgba(0, 0, 0, 0.2);               
 }
 
+/* .calcButton.focus {
+    filter: brightness(1.3);
+    animation: 1s filter;
+} */
+
 .calcButton.raised {
     background: var(--calc-key-fn);
     color: black;
