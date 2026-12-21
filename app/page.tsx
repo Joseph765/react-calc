@@ -48,7 +48,7 @@ export default function Home() {
     // Round to 3 decimals
     const rounded = (Math.round(calculated * 1000) / 1000).toString();
     const newDisplayStr = formatDisplayString(rounded);
-    // const newDisplayStr = new Intl.NumberFormat("en-US").format(calculated);
+
     if (display[display.length - 1] === ".") {
       setPreviousCalc(display + "0");
     } else {
@@ -62,13 +62,15 @@ export default function Home() {
     if (previousCalc.length > 0) {
       setPreviousCalc("");
     }
-    
+
     if (display.length === 1) {
       setDisplay("0");
       setMathStr("0");
     } else {
-      setDisplay(display.slice(0, display.length - 1));
-      setMathStr(mathStr.slice(0, mathStr.length - 1));
+      const newMathStr = mathStr.slice(0, mathStr.length - 1);
+      const newDisplay = formatDisplayString(newMathStr);
+      setDisplay(newDisplay);
+      setMathStr(newMathStr);
     }
   }
 
@@ -88,6 +90,8 @@ export default function Home() {
       // if the decimal is the first key pressed, then input becomes "0." instead of "."
       if (key === ".") {
         newMathStr = "0."
+      } else if (newKeyIsOperator && key !== "-") {
+        newMathStr = mathStr + key;
       } else {
         newMathStr = key;
       }
@@ -104,9 +108,11 @@ export default function Home() {
       // else if prev char is an operator AND new key is operator replace last char with new key
       newMathStr = mathStr.slice(0, mathStr.length - 1) + key;
     } else {
+      console.log("no no here");
       newMathStr = mathStr + key;
     }
 
+    console.log(newMathStr);
     return newMathStr;
   }
 
@@ -133,7 +139,7 @@ export default function Home() {
     }
 
     const newMathStr = formatMathStr(key);
-    setMathStr(newMathStr);;
+    setMathStr(newMathStr);
 
     const newDisplayStr = formatDisplayString(newMathStr);
     setDisplay(newDisplayStr);
