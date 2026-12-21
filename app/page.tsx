@@ -48,26 +48,27 @@ export default function Home() {
   }
 
   function calc() {
-    let newMathStr = mathStr;
+    let prevMathStr = mathStr;
     // math str can't end in a (+, -, *, /)
     if (["+", "-", "*", "/"].includes(mathStr[mathStr.length - 1])) {
       return;
     } else if (display[display.length - 1] === ".") {
       // if last char is a . then add 0 to the end
-      newMathStr = mathStr + "0";
+      prevMathStr = mathStr + "0";
     }
-    const calculated = new Function(`return ${newMathStr};`)();
-    // Round to 3 decimals
-    const rounded = (Math.round(calculated * 1000) / 1000).toString();
-    const newDisplayStr = formatDisplayString(rounded);
+
+    const result = new Function(`return ${prevMathStr};`)();
+    const newMathStr = new Intl.NumberFormat("en-US", { useGrouping: false, maximumFractionDigits: 20 }).format(result);
+    const newDisplayStr = formatDisplayString(newMathStr);
 
     if (display[display.length - 1] === ".") {
       setPreviousCalc(display + "0");
     } else {
       setPreviousCalc(display);
     }
+
     setDisplay(newDisplayStr);
-    setMathStr(rounded.toString());
+    setMathStr(newMathStr);
   }
 
   function onBackspace() {
@@ -81,6 +82,7 @@ export default function Home() {
     } else {
       const newMathStr = mathStr.slice(0, mathStr.length - 1);
       const newDisplay = formatDisplayString(newMathStr);
+
       setDisplay(newDisplay);
       setMathStr(newMathStr);
     }
@@ -127,13 +129,33 @@ export default function Home() {
   }
 
   function formatDisplayString(str: string) {    
+    // Does not do scientific notation. 1e+21 will be converted to [1e, +, 21]
     const parts = str.split(/([\+\-*/])/);
     const formatted = parts.map(part => {
+      if (!part) {
+        return part;
+      }
       if (part[0] === ".") {
         return part;
       }
-      return part.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (["+", "-", "*", "/"].includes(part)) {
+        return part;
+      }
+
+      let num = new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 13
+      }).format(Number(part));
+
+      if (part.length > 12) {
+        num = new Intl.NumberFormat("en-US", {
+          notation: "scientific",
+          maximumFractionDigits: 2
+        }).format(Number(part));
+      }
+
+      return num.toLowerCase(); 
     }).join("");
+    console.log(formatted);
 
     return formatted.replaceAll("*", "x").replaceAll("/", "÷");
   }
