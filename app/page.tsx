@@ -59,6 +59,10 @@ export default function Home() {
   }
 
   function onBackspace() {
+    if (previousCalc.length > 0) {
+      setPreviousCalc("");
+    }
+    
     if (display.length === 1) {
       setDisplay("0");
       setMathStr("0");
@@ -130,7 +134,7 @@ export default function Home() {
 
     const newMathStr = formatMathStr(key);
     setMathStr(newMathStr);;
-    
+
     const newDisplayStr = formatDisplayString(newMathStr);
     setDisplay(newDisplayStr);
   }
