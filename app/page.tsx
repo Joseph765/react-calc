@@ -48,14 +48,14 @@ export default function Home() {
     // Round to 3 decimals
     const rounded = (Math.round(calculated * 1000) / 1000).toString();
     const newDisplayStr = formatDisplayString(rounded);
-
+    // const newDisplayStr = new Intl.NumberFormat("en-US").format(calculated);
     if (display[display.length - 1] === ".") {
       setPreviousCalc(display + "0");
     } else {
       setPreviousCalc(display);
     }
     setDisplay(newDisplayStr);
-    setMathStr(rounded);
+    setMathStr(rounded.toString());
   }
 
   function onBackspace() {
@@ -106,34 +106,16 @@ export default function Home() {
     return newMathStr;
   }
 
-  function formatDisplayString(str: string) {
-    const ogStrArr = str.split("");
-    let newStr = "";
-    let arr: string[] = [];
-
-    ogStrArr.forEach((char, index) => {
-      if (char === "-") {
-        if (newStr) {
-          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
-          newStr = "";
-        }
-        arr.push(char);
-      } else if (["+", "*", "/", "."].includes(char)) {
-        if (newStr) {
-          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
-          newStr = "";
-        }
-        arr.push(char);
-      } else {
-        newStr += char;
-        if (index === ogStrArr.length - 1) {
-          arr.push(new Intl.NumberFormat().format(parseInt(newStr)).toString());
-        }
+  function formatDisplayString(str: string) {    
+    const parts = str.split(/([\+\-*/])/);
+    const formatted = parts.map(part => {
+      if (part[0] === ".") {
+        return part;
       }
-    });
+      return part.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }).join("");
 
-    const newDisplay = arr.join("").replaceAll("*", "x").replaceAll("/", "÷");
-    return newDisplay;
+    return formatted.replaceAll("*", "x").replaceAll("/", "÷");
   }
 
   function onKeyPress(key: string) {
@@ -148,6 +130,7 @@ export default function Home() {
 
     const newMathStr = formatMathStr(key);
     setMathStr(newMathStr);;
+    
     const newDisplayStr = formatDisplayString(newMathStr);
     setDisplay(newDisplayStr);
   }
