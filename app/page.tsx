@@ -60,11 +60,14 @@ export default function Home() {
     if (prevMathStr.includes("∞")) {
       setDisplay("Infinity");
       setMathStr("∞");
+    } else if (prevMathStr === "0/0") {
+      setDisplay("Indeterminate");
+      setMathStr("0");
     } else {
       const result = new Function(`return ${prevMathStr};`)();
       const newMathStr = new Intl.NumberFormat("en-US", { useGrouping: false, maximumFractionDigits: 20 }).format(result);
       const newDisplayStr = formatDisplayString(newMathStr);
-
+      
       setDisplay(newDisplayStr);
       setMathStr(newMathStr);
     }
