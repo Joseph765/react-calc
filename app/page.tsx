@@ -56,19 +56,24 @@ export default function Home() {
       // if last char is a . then add 0 to the end
       prevMathStr = mathStr + "0";
     }
+    
+    if (prevMathStr.includes("∞")) {
+      setDisplay("Infinity");
+      setMathStr("∞");
+    } else {
+      const result = new Function(`return ${prevMathStr};`)();
+      const newMathStr = new Intl.NumberFormat("en-US", { useGrouping: false, maximumFractionDigits: 20 }).format(result);
+      const newDisplayStr = formatDisplayString(newMathStr);
 
-    const result = new Function(`return ${prevMathStr};`)();
-    const newMathStr = new Intl.NumberFormat("en-US", { useGrouping: false, maximumFractionDigits: 20 }).format(result);
-    const newDisplayStr = formatDisplayString(newMathStr);
-
+      setDisplay(newDisplayStr);
+      setMathStr(newMathStr);
+    }
+    
     if (display[display.length - 1] === ".") {
       setPreviousCalc(display + "0");
     } else {
       setPreviousCalc(display);
     }
-
-    setDisplay(newDisplayStr);
-    setMathStr(newMathStr);
   }
 
   function onBackspace() {
@@ -141,12 +146,15 @@ export default function Home() {
       if (["+", "-", "*", "/"].includes(part)) {
         return part;
       }
+      if (part === "∞") {
+        return "Infinity";
+      }
 
       let num = new Intl.NumberFormat("en-US", {
         maximumFractionDigits: 13
       }).format(Number(part));
 
-      if (part.length > 12) {
+      if (num.length > 12) {
         num = new Intl.NumberFormat("en-US", {
           notation: "scientific",
           maximumFractionDigits: 2
